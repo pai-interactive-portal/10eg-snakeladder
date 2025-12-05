@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Ladder</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+            color: #333;
+            min-height: 100%;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            align-items: flex-start;
+        }
+		
+		.board-section {
+            flex: 1;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        .controls-section {
+            width: 515px;
+            position: sticky;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        /* Home page styles */
+        .home-page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .home-page.hidden {
+            display: none;
+        }
+
+        .home-title {
+            font-size: 3rem;
+            color: #2E8B57;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+			text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .home-subtitle {
+            font-size: 1.3rem;
+			text-align: center;
+            color: #4682B4;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .import-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .import-title {
+            font-size: 1.5rem;
+			text-align: center;
+            color: #2E8B57;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .import-instructions {
+            text-align: left;
+            background: #F0F8FF;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #4682B4;
+        }
+
+        .import-instructions h4 {
+            color: #2E8B57;
+            margin-top: 0;
+        }
+
+        .import-instructions pre {
+            background: #fff;
+            padding: 15px;
+			margin-top: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: monospace;
+            border: 1px solid #ddd;
+        }
+
+        .question-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            font-size: 1rem;
+            font-family: monospace;
+            border: 2px solid #4682B4;
+            border-radius: 10px;
+            resize: vertical;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .primary-button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .primary-button:hover {
+            background: linear-gradient(135deg, #228B22, #006400);
+            transform: translateY(-2px);
+        }
+
+        .secondary-button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4682B4, #1E5A8E);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .secondary-button:hover {
+            background: linear-gradient(135deg, #1E5A8E, #0F4C75);
+            transform: translateY(-2px);
+        }
+
+        .import-status {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .import-status.success {
+            background: #90EE90;
+            color: #006400;
+            display: block;
+        }
+
+        .import-status.error {
+            background: #FFB6C1;
+            color: #8B0000;
+            display: block;
+        }
+
+        .credit-section {
+            margin-top: 50px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 0px solid #DAA520;
+        }
+
+        .credit-text {
+            font-size: 0.8rem;
+            color: #8B4513;
+            font-weight: bold;
+            margin: 0;
+			text-align: center;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #2E8B57;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #4682B4;
+            font-weight: bold;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            background: #8B4513;
+            padding: 10px;
+            border-radius: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .square {
+            aspect-ratio: 1;
+            background: #F5DEB3;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: relative;
+            min-height: 50px;
+        }
+
+        .square-number {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            font-size: 0.7rem;
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .players-container {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .player-pawn {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* Special squares */
+        .ladder-square {
+            background: linear-gradient(45deg, #90EE90, #32CD32);
+            color: #006400;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ladder-square::before {
+            content: '🪜';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            animation: ladderGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes ladderGlow {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+
+        .snake-square {
+            background: linear-gradient(45deg, #FF6347, #DC143C);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .snake-square::before {
+            content: '🐍';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            animation: snakeWiggle 1.8s ease-in-out infinite;
+        }
+
+        @keyframes snakeWiggle {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); }
+            25% { transform: translate(-50%, -50%) rotate(5deg); }
+            50% { transform: translate(-50%, -50%) rotate(-5deg); }
+            75% { transform: translate(-50%, -50%) rotate(5deg); }
+        }
+
+        /* Game controls */
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .current-player {
+            background: rgba(46, 139, 87, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: 3px solid #2E8B57;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .dice-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .dice {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 50%, #e0e0e0 100%);
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .dice::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #fff, #ddd);
+            border-radius: 10px;
+            z-index: -1;
+        }
+
+        .dice.rolling {
+            animation: rollDice3D 1.5s ease-in-out;
+        }
+
+        @keyframes rollDice3D {
+            0% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+            25% { transform: rotateX(180deg) rotateY(90deg) scale(1.1); }
+            50% { transform: rotateX(360deg) rotateY(180deg) scale(1.2); }
+            75% { transform: rotateX(540deg) rotateY(270deg) scale(1.1); }
+            100% { transform: rotateX(720deg) rotateY(360deg) scale(1); }
+        }
+
+        .roll-button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF6347, #FF4500);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .roll-button:hover {
+            background: linear-gradient(135deg, #FF4500, #DC143C);
+            transform: translateY(-2px);
+        }
+
+        .roll-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Question modal */
+        .question-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .question-modal.show {
+            display: flex;
+        }
+
+        .question-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Reward notification modal */
+        .reward-notification-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .reward-notification-modal.show {
+            display: flex;
+        }
+
+        .reward-notification-content {
+            background: linear-gradient(135deg, #FFE4B5, #F0E68C);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 3px solid #DAA520;
+        }
+
+        .reward-notification-title {
+            font-size: 1.8rem;
+            color: #8B4513;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .reward-notification-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .continue-button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .continue-button:hover {
+            background: linear-gradient(135deg, #228B22, #006400);
+            transform: translateY(-2px);
+        }
+
+        .question-title {
+            font-size: 1.5rem;
+            color: #2E8B57;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .question-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-button {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            background: #F0F8FF;
+            border: 2px solid #4682B4;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-button:hover {
+            background: #E6F3FF;
+            transform: translateY(-1px);
+        }
+
+        .option-button.correct {
+            background: #90EE90;
+            border-color: #32CD32;
+        }
+
+        .option-button.incorrect {
+            background: #FFB6C1;
+            border-color: #DC143C;
+        }
+
+        /* Players info */
+        .players-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .player-info {
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid #4682B4;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .player-info.active {
+            border-color: #FF6347;
+            background: rgba(255, 99, 71, 0.1);
+            transform: scale(1.05);
+        }
+
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-position {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Animations */
+        .move-animation {
+            animation: movePlayer 0.5s ease-in-out;
+        }
+
+        @keyframes movePlayer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .bounce-animation {
+            animation: bounceMove 0.4s ease-in-out;
+        }
+
+        @keyframes bounceMove {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.2); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        .player-setup-modal {
+            position: flex;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1002;
+        }
+
+        .player-setup-modal.hidden {
+            display: none;
+        }
+
+        .setup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .setup-title {
+            font-size: 2rem;
+            color: #2E8B57;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .player-setup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .player-setup-card {
+            background: #F0F8FF;
+            border: 2px solid #4682B4;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .player-count-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .player-count-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .player-count-btn {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #F0F8FF;
+            border: 2px solid #4682B4;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .player-count-btn:hover {
+            background: #E6F3FF;
+            transform: translateY(-2px);
+        }
+
+        .player-count-btn.active {
+            background: #32CD32;
+            border-color: #228B22;
+            color: white;
+        }
+
+        .player-name-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            border: 2px solid #4682B4;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .start-game-button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-game-button:hover {
+            background: linear-gradient(135deg, #228B22, #006400);
+            transform: translateY(-2px);
+        }
+
+        /* Winner modal */
+        .winner-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+
+        .winner-modal.show {
+            display: flex;
+        }
+
+        .winner-content {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 5px solid #FF6347;
+        }
+
+        .winner-title {
+            font-size: 3rem;
+            color: #8B4513;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .winner-name {
+            font-size: 2rem;
+            color: #DC143C;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .play-again-button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-again-button:hover {
+            background: linear-gradient(135deg, #228B22, #006400);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .home-title {
+                font-size: 2.2rem;
+            }
+            
+            .game-board {
+                max-width: 90%;
+            }
+            
+            .square {
+                min-height: 40px;
+                font-size: 0.7rem;
+            }
+            
+            .player-pawn {
+                font-size: 1rem;
+            }
+            
+            .dice {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Home Page -->
+  <div class="home-page" id="homePage">
+   <h1 class="home-title">🐍 Snake Ladder 🪜 </h1>
+   <p class="home-subtitle">Mainkan Bersama Temanmu, dan Jadilah Pemenangnya!</p>
+   <div class="import-section">
+    <h2 class="import-title">📝 Impor Pertanyaan</h2>
+    <div class="import-instructions">
+     <h4><b>Instruksi:</b></h4>
+     <p>Masukkan pertanyaan dengan format berikut:</p>
+     <ul>
+      <li>1. Pada baris pertama, tuliskan pertanyaan (tanpa nomor)!</li>
+      <li>2. Tuliskan pilihan jawaban (tanpa opsi a, b, c) pada baris selanjutnya!</li>
+      <li>3. Tandai jawaban benar dengan simbol bintang (<strong>*</strong>) di awal kalimat!</li>
+      <li>4. Pisahkan antar pertanyaan dengan baris kosong!</li>
+     </ul>
+     <pre><strong>[Contoh]<strong>
+Shalat Maghrib dilaksanakan sebanyak ... rakaat.
+Dua
+*Tiga
+Empat
+Lima</pre>
+    </div><textarea class="question-textarea" id="questionInput" placeholder="Ketik/tempel pertanyaan di sini...
+
+Catatan:
+1. Pertanyaan yang dapat dimasukkan hanya berupa teks, tidak mendukung gambar, video, atau audio.
+2. Jika tidak ada pertanyaan yang dimasukkan, permainan akan menggunakan pertanyaan bawaan."></textarea>
+    <div class="button-group"><button class="secondary-button" onclick="importQuestions()">📥 Simpan</button> <button class="primary-button" onclick="startWithDefaultQuestions()">▶️ Mulai Bermain</button>
+    </div>
+    <div class="import-status" id="importStatus"></div>
+   </div>
+   <div class="credit-section">
+    <p class="credit-text">Dibuat oleh:<br><strong>Dede Ardi Hikmatulloh, S.Th.I<strong><br>© 2025 - Portal PAI Dasar</p>
+   </div>
+  </div><!-- Player Setup Modal -->
+  <div class="player-setup-modal hidden" id="playerSetupModal">
+   <div class="setup-content">
+    <h2 class="setup-title">🎮 Pengaturan Pemain 🎮</h2><!-- Number of Players Selection -->
+    <div class="player-count-section" id="playerCountSection">
+     <h3 style="color: #2E8B57; margin-bottom: 15px;">Tentukan Jumlah Pemain:</h3>
+     <div class="player-count-buttons"><button class="player-count-btn active" onclick="selectPlayerCount(2)">2 Pemain</button> <button class="player-count-btn" onclick="selectPlayerCount(3)">3 Pemain</button> <button class="player-count-btn" onclick="selectPlayerCount(4)">4 Pemain</button> <button class="player-count-btn" onclick="selectPlayerCount(5)">5 Pemain</button> <button class="player-count-btn" onclick="selectPlayerCount(6)">6 Pemain</button>
+     </div>
+    </div>
+    <div class="player-setup-grid" id="playerSetupGrid"><!-- Player setup cards will be generated here -->
+    </div><button class="start-game-button" onclick="startGameFromSetup()">Mulai</button>
+   </div>
+  <</div><!-- Game Container (hidden initially) -->
+  <div class="game-container hidden" id="gameContainer"><!-- Board Section (Left) -->
+   <div class="board-section">
+    <div class="game-board" id="gameBoard"><!-- Board squares will be generated here -->
+    </div><!-- Game Controls -->
+    </div><!-- Controls Section (Right) -->
+   <div class="controls-section"><!-- Players Info -->
+    <div class="players-info" id="playersInfo"><!-- Player info cards will be generated here -->
+   </div><!-- Current Player Display -->
+   <div class="current-player" id="currentPlayer">
+    Player 1's Turn
+   </div><!-- Dice Container -->
+   <div class="dice-container">
+    <div class="dice" id="dice1">
+     1
+    </div>
+    <div class="dice" id="dice2">
+     1
+    </div><button class="roll-button" id="rollButton" onclick="rollDice()">Lempar Dadu</button>
+   </div><!-- Game Board -->
+   <div class="game-board" id="gameBoard"><!-- Board squares will be generated here -->
+   </div><!-- Game Controls -->
+   <div class="game-controls"><button class="play-again-button" onclick="backToHome()">🏠 Halaman Utama</button> <button class="play-again-button" onclick="resetGame()">🔄 Main Lagi</button>
+   </div>
+  </div><!-- Reward Notification Modal -->
+  <div class="reward-notification-modal" id="rewardNotificationModal">
+   <div class="reward-notification-content">
+    <h3 class="reward-notification-title">🎯 Ganti Giliran 🎯</h3>
+    <p class="reward-notification-text" id="rewardNotificationText"></p><button class="continue-button" onclick="proceedToQuestion()">Lanjutkan</button>
+   </div>
+  </div><!-- Question Modal -->
+  <div class="question-modal" id="questionModal">
+   <div class="question-content">
+    <h3 class="question-title">Pertanyaan:</h3>
+    <p class="question-text" id="questionText"></p>
+    <div class="question-options" id="questionOptions"><!-- Options will be generated here -->
+    </div>
+   </div>
+  </div><!-- Winner Modal -->
+  <div class="winner-modal" id="winnerModal">
+   <div class="winner-content">
+    <h2 class="winner-title">🏆 MENANG! 🏆</h2>
+    <p class="winner-name" id="winnerName">Player 1</p><button class="play-again-button" onclick="resetGame()">Main Lagi</button>
+   </div>
+  </div>
+  <script>
+        // Game configuration
+        const defaultConfig = {
+            game_title: "Snake Ladder Grammar Quest: Verb Be (Am, Is, Are)",
+            instruction_text: ""
+        };
+
+        // Game state
+        let currentPlayer = 0;
+        let numberOfPlayers = 2;
+        let players = [];
+        let gameWon = false;
+        let gameStarted = false;
+        let currentReward = 0;
+        let currentPunishment = 0;
+        let currentQuestion = null;
+
+        // Player pawns (wild animal faces)
+        const playerPawns = ["🦁", "🐯", "🐺", "🦊", "🐻", "🐨"];
+
+        // Question pools for each square (multiple questions per square)
+        let questionPools = {};
+
+        // Snakes and Ladders configuration (15 each, well distributed)
+        const ladders = [4, 9, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 98];
+        const snakes = [7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 96, 99];
+
+        // Default grammar questions
+        let grammarQuestions = [
+            // Easy questions
+            { question: "I ___ a student.", options: ["am", "is", "are"], correct: 0, level: "easy" },
+            { question: "She ___ beautiful.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "They ___ happy.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "We ___ friends.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "He ___ tall.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "You ___ very kind.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "It ___ raining.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "The cat ___ sleeping.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "My parents ___ doctors.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "I ___ hungry.", options: ["am", "is", "are"], correct: 0, level: "easy" },
+            { question: "The book ___ interesting.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "We ___ ready.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "She ___ my sister.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "The dogs ___ barking.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "I ___ tired.", options: ["am", "is", "are"], correct: 0, level: "easy" },
+            { question: "The weather ___ nice.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "You ___ smart.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "The children ___ playing.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "My name ___ John.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "We ___ late.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "The car ___ red.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "I ___ from Indonesia.", options: ["am", "is", "are"], correct: 0, level: "easy" },
+            { question: "The flowers ___ beautiful.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            { question: "He ___ a teacher.", options: ["am", "is", "are"], correct: 1, level: "easy" },
+            { question: "You ___ welcome.", options: ["am", "is", "are"], correct: 2, level: "easy" },
+            
+            // Medium questions
+            { question: "I ___ not feeling well today.", options: ["am", "is", "are"], correct: 0, level: "medium" },
+            { question: "She ___ always punctual.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            { question: "They ___ never late for class.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "The students ___ studying hard.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "My brother ___ working abroad.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            { question: "You ___ being very helpful.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "The meeting ___ starting soon.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            { question: "I ___ getting better at English.", options: ["am", "is", "are"], correct: 0, level: "medium" },
+            { question: "The computers ___ not working.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "She ___ becoming more confident.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            { question: "We ___ planning a trip.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "The project ___ almost finished.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            { question: "I ___ looking forward to vacation.", options: ["am", "is", "are"], correct: 0, level: "medium" },
+            { question: "The prices ___ increasing rapidly.", options: ["am", "is", "are"], correct: 2, level: "medium" },
+            { question: "He ___ always complaining.", options: ["am", "is", "are"], correct: 1, level: "medium" },
+            
+            // Hard questions
+            { question: "Neither John nor his friends ___ coming.", options: ["am", "is", "are"], correct: 2, level: "hard" },
+            { question: "Either you or I ___ responsible.", options: ["am", "is", "are"], correct: 0, level: "hard" },
+            { question: "Each of the students ___ present.", options: ["am", "is", "are"], correct: 1, level: "hard" },
+            { question: "One of my friends ___ a doctor.", options: ["am", "is", "are"], correct: 1, level: "hard" },
+            { question: "All of the water ___ contaminated.", options: ["am", "is", "are"], correct: 1, level: "hard" },
+            { question: "Some of the books ___ missing.", options: ["am", "is", "are"], correct: 2, level: "hard" },
+            { question: "The number of students ___ increasing.", options: ["am", "is", "are"], correct: 1, level: "hard" },
+            { question: "A number of people ___ waiting.", options: ["am", "is", "are"], correct: 2, level: "hard" },
+            { question: "Mathematics ___ my favorite subject.", options: ["am", "is", "are"], correct: 1, level: "hard" },
+            { question: "The news ___ very disturbing.", options: ["am", "is", "are"], correct: 1, level: "hard" }
+        ];
+
+        // Parse imported questions
+        function parseQuestions(text) {
+            const lines = text.trim().split('\n');
+            const questions = [];
+            let currentQuestion = null;
+            let options = [];
+            let correctIndex = -1;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (line === '') {
+                    // Empty line - save current question if valid
+                    if (currentQuestion && options.length >= 2 && correctIndex !== -1) {
+                        questions.push({
+                            question: currentQuestion,
+                            options: options,
+                            correct: correctIndex,
+                            level: "medium"
+                        });
+                    }
+                    currentQuestion = null;
+                    options = [];
+                    correctIndex = -1;
+                } else if (!currentQuestion) {
+                    // First line is the question
+                    currentQuestion = line;
+                } else {
+                    // Subsequent lines are options
+                    if (line.startsWith('*')) {
+                        // This is the correct answer
+                        correctIndex = options.length;
+                        options.push(line.substring(1).trim());
+                    } else {
+                        options.push(line);
+                    }
+                }
+            }
+
+            // Save last question if valid
+            if (currentQuestion && options.length >= 2 && correctIndex !== -1) {
+                questions.push({
+                    question: currentQuestion,
+                    options: options,
+                    correct: correctIndex,
+                    level: "medium"
+                });
+            }
+
+            return questions;
+        }
+
+        // Import questions function
+        function importQuestions() {
+            const input = document.getElementById('questionInput').value;
+            const statusDiv = document.getElementById('importStatus');
+            
+            if (!input.trim()) {
+                statusDiv.className = 'import-status error';
+                statusDiv.textContent = '❌ Masukkan pertanyaan terlebih dahulu!';
+                return;
+            }
+
+            try {
+                const parsedQuestions = parseQuestions(input);
+                
+                if (parsedQuestions.length === 0) {
+                    statusDiv.className = 'import-status error';
+                    statusDiv.textContent = '❌ Pertanyaan gagal dimuat, periksa format pertanyaan!';
+                    return;
+                }
+
+                // Replace grammar questions with imported ones
+                grammarQuestions = parsedQuestions;
+                
+                statusDiv.className = 'import-status success';
+                statusDiv.textContent = `✅ Berhasil memuat ${parsedQuestions.length} pertanyaan!`;
+                
+                // Proceed to player setup after a short delay
+                setTimeout(() => {
+                    document.getElementById('homePage').classList.add('hidden');
+                    document.getElementById('playerSetupModal').classList.remove('hidden');
+                    showPlayerSetup();
+                }, 1500);
+            } catch (error) {
+                statusDiv.className = 'import-status error';
+                statusDiv.textContent = '❌ Gagal memuat pertanyaan, periksa format pertanyaan!';
+            }
+        }
+
+        // Start with default questions
+        function startWithDefaultQuestions() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('playerSetupModal').classList.remove('hidden');
+            showPlayerSetup();
+        }
+
+        // Back to home
+        function backToHome() {
+            // Hide game container
+            document.getElementById('gameContainer').classList.add('hidden');
+            
+            // Show home page
+            document.getElementById('homePage').classList.remove('hidden');
+            
+            // Reset game state
+            gameWon = false;
+            gameStarted = false;
+            currentPlayer = 0;
+            
+            // Hide all modals
+            document.getElementById('questionModal').classList.remove('show');
+            document.getElementById('winnerModal').classList.remove('show');
+            document.getElementById('rewardNotificationModal').classList.remove('show');
+        }
+
+        // Initialize game
+        function initGame() {
+            // Game starts from home page
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('gameContainer').classList.add('hidden');
+        }
+
+        // Select number of players
+        function selectPlayerCount(count) {
+            numberOfPlayers = count;
+            
+            // Update button states
+            document.querySelectorAll('.player-count-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Initialize players array
+            players = [];
+            for (let i = 0; i < numberOfPlayers; i++) {
+                players.push({
+                    name: `Pemain ${i + 1}`,
+                    position: 0,
+                    pawn: playerPawns[i]
+                });
+            }
+            
+            // Update player setup grid
+            updatePlayerSetupGrid();
+        }
+
+        // Show player setup modal
+        function showPlayerSetup() {
+            const modal = document.getElementById('playerSetupModal');
+            
+            // Initialize default players
+            players = [];
+            for (let i = 0; i < numberOfPlayers; i++) {
+                players.push({
+                    name: `Pemain ${i + 1}`,
+                    position: 0,
+                    pawn: playerPawns[i]
+                });
+            }
+            
+            updatePlayerSetupGrid();
+            modal.classList.remove('hidden');
+        }
+
+        // Update player setup grid
+        function updatePlayerSetupGrid() {
+            const grid = document.getElementById('playerSetupGrid');
+            grid.innerHTML = '';
+            
+            players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-setup-card';
+                card.innerHTML = `
+                    <h3>${player.pawn} Pemain ${index + 1}</h3>
+                    <input type="text" class="player-name-input" 
+                           id="playerName${index}" 
+                           value="${player.name}" 
+                           placeholder="Enter player name">
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Start game from setup
+        function startGameFromSetup() {
+            // Update player names
+            players.forEach((player, index) => {
+                const nameInput = document.getElementById(`playerName${index}`);
+                if (nameInput.value.trim()) {
+                    player.name = nameInput.value.trim();
+                }
+            });
+            
+            // Hide setup modal and home page
+            document.getElementById('playerSetupModal').classList.add('hidden');
+            document.getElementById('homePage').classList.add('hidden');
+            
+            // Show game container
+            document.getElementById('gameContainer').classList.remove('hidden');
+            
+            gameStarted = true;
+            createBoard();
+            createPlayersInfo();
+            updateCurrentPlayer();
+            updatePlayerPositions();
+            initializeQuestionPools();
+            
+            // Show initial player turn notification
+            setTimeout(() => {
+                showPlayerTurnNotification();
+            }, 500);
+        }
+
+        // Initialize question pools for each square
+        function initializeQuestionPools() {
+            questionPools = {};
+            
+            for (let i = 1; i <= 100; i++) {
+                let difficulty = 'easy';
+                if (i > 30 && i <= 70) difficulty = 'medium';
+                if (i > 70) difficulty = 'hard';
+                
+                // Get questions for this difficulty level
+                let questionsForLevel = grammarQuestions.filter(q => q.level === difficulty);
+                
+                // If no questions for this level, use all questions
+                if (questionsForLevel.length === 0) {
+                    questionsForLevel = grammarQuestions;
+                }
+                
+                // Shuffle and assign 3-5 questions per square
+                const shuffled = [...questionsForLevel].sort(() => Math.random() - 0.5);
+                questionPools[i] = shuffled.slice(0, Math.min(5, shuffled.length));
+            }
+        }
+
+        // Create game board
+        function createBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            // Create squares 1-100 (reverse order for snake ladder layout)
+            for (let row = 9; row >= 0; row--) {
+                for (let col = 0; col < 10; col++) {
+                    let squareNum;
+                    if (row % 2 === 1) {
+                        // Odd rows go right to left
+                        squareNum = row * 10 + (10 - col);
+                    } else {
+                        // Even rows go left to right
+                        squareNum = row * 10 + (col + 1);
+                    }
+                    
+                    const square = document.createElement('div');
+                    square.className = 'square';
+                    square.id = `square-${squareNum}`;
+                    
+                    // Add square number
+                    const numberDiv = document.createElement('div');
+                    numberDiv.className = 'square-number';
+                    numberDiv.textContent = squareNum;
+                    square.appendChild(numberDiv);
+                    
+                    // Add players container
+                    const playersContainer = document.createElement('div');
+                    playersContainer.className = 'players-container';
+                    square.appendChild(playersContainer);
+                    
+                    // Mark special squares
+                    if (ladders.includes(squareNum)) {
+                        square.classList.add('ladder-square');
+                        square.title = `Ladder Square - Bonus Question!`;
+                    } else if (snakes.includes(squareNum)) {
+                        square.classList.add('snake-square');
+                        square.title = `Snake Square - Penalty Question!`;
+                    }
+                    
+                    board.appendChild(square);
+                }
+            }
+        }
+
+        // Create players info display
+        function createPlayersInfo() {
+            const playersInfo = document.getElementById('playersInfo');
+            playersInfo.innerHTML = '';
+            
+            players.forEach((player, index) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-info';
+                playerDiv.id = `player-info-${index}`;
+                
+                playerDiv.innerHTML = `
+                    <div class="player-name">${player.pawn} ${player.name}</div>
+                    <div class="player-position">Position: ${player.position}</div>
+                `;
+                
+                playersInfo.appendChild(playerDiv);
+            });
+        }
+
+        // Update current player display
+        function updateCurrentPlayer() {
+            const currentPlayerDiv = document.getElementById('currentPlayer');
+            currentPlayerDiv.textContent = `Giliran ${players[currentPlayer].pawn} ${players[currentPlayer].name} bermain!`;
+            
+            // Update active player in info
+            document.querySelectorAll('.player-info').forEach((info, index) => {
+                info.classList.toggle('active', index === currentPlayer);
+            });
+        }
+
+        // Update player positions on board
+        function updatePlayerPositions() {
+            // Clear all player pawns
+            document.querySelectorAll('.players-container').forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            // Place players on their current positions
+            players.forEach((player, index) => {
+                if (player.position > 0) {
+                    const square = document.getElementById(`square-${player.position}`);
+                    if (square) {
+                        const playersContainer = square.querySelector('.players-container');
+                        const pawn = document.createElement('div');
+                        pawn.className = 'player-pawn';
+                        pawn.textContent = player.pawn;
+                        playersContainer.appendChild(pawn);
+                    }
+                }
+            });
+            
+            // Update position info
+            players.forEach((player, index) => {
+                const positionDiv = document.querySelector(`#player-info-${index} .player-position`);
+                if (positionDiv) {
+                    positionDiv.textContent = `Posisi: ${player.position}`;
+                }
+            });
+        }
+
+        // Set dice value
+        function setDiceValue(diceElement, value) {
+            diceElement.textContent = value;
+        }
+
+        // Roll dice
+        function rollDice() {
+            if (gameWon || !gameStarted) return;
+            
+            const dice1 = document.getElementById('dice1');
+            const dice2 = document.getElementById('dice2');
+            const rollButton = document.getElementById('rollButton');
+            
+            // Disable button and add rolling animation
+            rollButton.disabled = true;
+            dice1.classList.add('rolling');
+            dice2.classList.add('rolling');
+            
+            // Simulate rolling animation
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomValue1 = Math.floor(Math.random() * 6) + 1;
+                const randomValue2 = Math.floor(Math.random() * 6) + 1;
+                setDiceValue(dice1, randomValue1);
+                setDiceValue(dice2, randomValue2);
+                rollCount++;
+                
+                if (rollCount >= 15) {
+                    clearInterval(rollInterval);
+                    
+                    // Final dice values
+                    const value1 = Math.floor(Math.random() * 6) + 1;
+                    const value2 = Math.floor(Math.random() * 6) + 1;
+                    const totalMove = value1 + value2;
+                    
+                    setDiceValue(dice1, value1);
+                    setDiceValue(dice2, value2);
+                    
+                    // Remove rolling animation
+                    dice1.classList.remove('rolling');
+                    dice2.classList.remove('rolling');
+                    
+                    // Show question first, then move based on answer
+                    setTimeout(() => {
+                        showQuestionBeforeMove(totalMove);
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        // Show question before moving
+        function showQuestionBeforeMove(diceValue) {
+            const player = players[currentPlayer];
+            
+            // Determine question difficulty based on current position
+            let questionLevel = 'easy';
+            if (player.position > 30 && player.position <= 70) {
+                questionLevel = 'medium';
+            } else if (player.position > 70) {
+                questionLevel = 'hard';
+            }
+            
+            // Get questions for this difficulty level
+            let questionsForLevel = grammarQuestions.filter(q => q.level === questionLevel);
+            
+            if (questionsForLevel.length === 0) {
+                // Use all questions if no questions for this level
+                questionsForLevel = grammarQuestions;
+            }
+            
+            currentQuestion = questionsForLevel[Math.floor(Math.random() * questionsForLevel.length)];
+            
+            // Show question modal
+            const modal = document.getElementById('questionModal');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('questionOptions');
+            
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            // Create option buttons
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option;
+                button.onclick = () => answerQuestionBeforeMove(index, currentQuestion.correct, diceValue);
+                optionsContainer.appendChild(button);
+            });
+            
+            modal.classList.add('show');
+        }
+
+        // Handle question answer before moving
+        function answerQuestionBeforeMove(selectedIndex, correctIndex, diceValue) {
+            const buttons = document.querySelectorAll('.option-button');
+            const player = players[currentPlayer];
+            
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Show correct/incorrect
+            buttons[correctIndex].classList.add('correct');
+            if (selectedIndex !== correctIndex) {
+                buttons[selectedIndex].classList.add('incorrect');
+            }
+            
+            setTimeout(() => {
+                const modal = document.getElementById('questionModal');
+                modal.classList.remove('show');
+                
+                // Apply question result
+                if (selectedIndex === correctIndex) {
+                    // Correct answer - move according to dice value
+                    movePlayerStepByStep(diceValue);
+                } else {
+                    // Wrong answer - stay in place
+                    setTimeout(() => {
+                        nextPlayer();
+                    }, 1000);
+                }
+            }, 2000);
+        }
+
+        // Move player step by step with bouncing animation
+        function movePlayerStepByStep(totalSteps) {
+            const player = players[currentPlayer];
+            let currentStep = 0;
+            
+            function moveOneStep() {
+                if (currentStep >= totalSteps) {
+                    // Movement complete, check for special squares
+                    setTimeout(() => {
+                        checkSpecialSquare(player.position);
+                    }, 500);
+                    return;
+                }
+                
+                currentStep++;
+                let newPosition = player.position + 1;
+                
+                // Check if player reaches or exceeds 100
+                if (newPosition >= 100) {
+                    newPosition = 100;
+                    player.position = newPosition;
+                    updatePlayerPositions();
+                    
+                    // Add bounce animation
+                    const square = document.getElementById(`square-${newPosition}`);
+                    if (square) {
+                        const pawn = square.querySelector('.player-pawn');
+                        if (pawn) {
+                            pawn.classList.add('bounce-animation');
+                            setTimeout(() => {
+                                pawn.classList.remove('bounce-animation');
+                            }, 400);
+                        }
+                    }
+                    
+                    // Player wins!
+                    setTimeout(() => {
+                        showWinner();
+                    }, 1000);
+                    return;
+                }
+                
+                player.position = newPosition;
+                updatePlayerPositions();
+                
+                // Add bounce animation
+                const square = document.getElementById(`square-${newPosition}`);
+                if (square) {
+                    const pawn = square.querySelector('.player-pawn');
+                    if (pawn) {
+                        pawn.classList.add('bounce-animation');
+                        setTimeout(() => {
+                            pawn.classList.remove('bounce-animation');
+                        }, 400);
+                    }
+                }
+                
+                // Continue to next step
+                setTimeout(moveOneStep, 500);
+            }
+            
+            moveOneStep();
+        }
+
+        // Check for special squares after movement
+        function checkSpecialSquare(position) {
+            const player = players[currentPlayer];
+            
+            // Check for ladder squares (bonus question)
+            if (ladders.includes(position)) {
+                showLadderQuestion(position);
+                return;
+            }
+            
+            // Check for snake squares (penalty question)
+            if (snakes.includes(position)) {
+                showSnakeQuestion(position);
+                return;
+            }
+            
+            // Regular square - next player's turn
+            setTimeout(() => {
+                nextPlayer();
+            }, 1000);
+        }
+
+        // Show ladder bonus question
+        function showLadderQuestion(position) {
+            const modal = document.getElementById('rewardNotificationModal');
+            const notificationText = document.getElementById('rewardNotificationText');
+            const title = document.querySelector('.reward-notification-title');
+            const continueButton = document.querySelector('.continue-button');
+            
+            // Set current reward for ladder
+            currentReward = Math.floor(Math.random() * 10) + 1;
+            currentPunishment = 0;
+            
+            title.textContent = '🪜 Kotak Tangga 🪜';
+            notificationText.innerHTML = `
+                <strong>Keren, kamu dapat tangga!</strong><br><br>
+                Jawab pertanyaan dengan benar untuk mendapatkan bonus <strong>${currentReward}</strong> langkah! Jika jawabanmu salah, kamu diam di tempat.
+            `;
+            
+            continueButton.onclick = proceedToQuestion;
+            
+            modal.classList.add('show');
+        }
+
+        // Show snake penalty question
+        function showSnakeQuestion(position) {
+            const modal = document.getElementById('rewardNotificationModal');
+            const notificationText = document.getElementById('rewardNotificationText');
+            const title = document.querySelector('.reward-notification-title');
+            const continueButton = document.querySelector('.continue-button');
+            
+            // Set current punishment for snake
+            currentReward = 0;
+            currentPunishment = Math.floor(Math.random() * 10) + 1;
+            
+            title.textContent = '🐍 Kotak Ular 🐍';
+            notificationText.innerHTML = `
+                <strong>Bahaya, kamu digigit ular!</strong><br><br>
+                Jawab pertanyaan dengan benar untuk mendapatkan penawar dan diam di tempat! Jika jawabanmu salah, kamu harus mundur <strong>${currentPunishment}</strong> langkah!
+            `;
+            
+            continueButton.onclick = proceedToQuestion;
+            
+            modal.classList.add('show');
+        }
+
+        // Proceed to question after notification
+        function proceedToQuestion() {
+            const notificationModal = document.getElementById('rewardNotificationModal');
+            notificationModal.classList.remove('show');
+            
+            const player = players[currentPlayer];
+            showSpecialQuestion(player.position);
+        }
+
+        // Show special question modal for ladder/snake squares
+        function showSpecialQuestion(position) {
+            const modal = document.getElementById('questionModal');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('questionOptions');
+            
+            // Get random question from all available
+            currentQuestion = grammarQuestions[Math.floor(Math.random() * grammarQuestions.length)];
+            
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            // Create option buttons
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option;
+                button.onclick = () => answerSpecialQuestion(index, currentQuestion.correct, position);
+                optionsContainer.appendChild(button);
+            });
+            
+            modal.classList.add('show');
+        }
+
+        // Handle special question answer (for ladder/snake squares)
+        function answerSpecialQuestion(selectedIndex, correctIndex, currentPosition) {
+            const buttons = document.querySelectorAll('.option-button');
+            const player = players[currentPlayer];
+            
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Show correct/incorrect
+            buttons[correctIndex].classList.add('correct');
+            if (selectedIndex !== correctIndex) {
+                buttons[selectedIndex].classList.add('incorrect');
+            }
+            
+            setTimeout(() => {
+                const modal = document.getElementById('questionModal');
+                modal.classList.remove('show');
+                
+                // Apply question result
+                if (selectedIndex === correctIndex) {
+                    // Correct answer
+                    if (ladders.includes(currentPosition)) {
+                        // Ladder square - get bonus steps forward
+                        if (currentReward > 0) {
+                            movePlayerStepByStepReward(currentReward);
+                        } else {
+                            setTimeout(() => {
+                                nextPlayer();
+                            }, 1000);
+                        }
+                    } else if (snakes.includes(currentPosition)) {
+                        // Snake square - correct answer means stay in place
+                        setTimeout(() => {
+                            nextPlayer();
+                        }, 1000);
+                    }
+                } else {
+                    // Wrong answer
+                    if (ladders.includes(currentPosition)) {
+                        // Ladder square - wrong answer means stay in place
+                        setTimeout(() => {
+                            nextPlayer();
+                        }, 1000);
+                    } else if (snakes.includes(currentPosition)) {
+                        // Snake square - wrong answer means move backward
+                        if (currentPunishment > 0) {
+                            movePlayerStepByStepPunishment(currentPunishment);
+                        } else {
+                            setTimeout(() => {
+                                nextPlayer();
+                            }, 1000);
+                        }
+                    }
+                }
+            }, 2000);
+        }
+
+        // Move player step by step for reward (forward)
+        function movePlayerStepByStepReward(steps, callback = null) {
+            const player = players[currentPlayer];
+            let currentStep = 0;
+            
+            function moveOneStepForward() {
+                if (currentStep >= steps) {
+                    setTimeout(() => {
+                        if (callback) {
+                            callback();
+                        } else {
+                            if (player.position >= 100) {
+                                showWinner();
+                            } else {
+                                checkSpecialSquare(player.position);
+                            }
+                        }
+                    }, 500);
+                    return;
+                }
+                
+                currentStep++;
+                let newPosition = player.position + 1;
+                
+                if (newPosition >= 100) {
+                    newPosition = 100;
+                    player.position = newPosition;
+                    updatePlayerPositions();
+                    
+                    const square = document.getElementById(`square-${newPosition}`);
+                    if (square) {
+                        const pawn = square.querySelector('.player-pawn');
+                        if (pawn) {
+                            pawn.classList.add('bounce-animation');
+                            setTimeout(() => {
+                                pawn.classList.remove('bounce-animation');
+                            }, 400);
+                        }
+                    }
+                    
+                    setTimeout(() => {
+                        showWinner();
+                    }, 1000);
+                    return;
+                }
+                
+                player.position = newPosition;
+                updatePlayerPositions();
+                
+                const square = document.getElementById(`square-${newPosition}`);
+                if (square) {
+                    const pawn = square.querySelector('.player-pawn');
+                    if (pawn) {
+                        pawn.classList.add('bounce-animation');
+                        setTimeout(() => {
+                            pawn.classList.remove('bounce-animation');
+                        }, 400);
+                    }
+                }
+                
+                setTimeout(moveOneStepForward, 500);
+            }
+            
+            moveOneStepForward();
+        }
+
+        // Move player step by step for punishment (backward)
+        function movePlayerStepByStepPunishment(steps) {
+            const player = players[currentPlayer];
+            let currentStep = 0;
+            
+            function moveOneStepBackward() {
+                if (currentStep >= steps) {
+                    setTimeout(() => {
+                        checkSpecialSquare(player.position);
+                    }, 500);
+                    return;
+                }
+                
+                currentStep++;
+                let newPosition = player.position - 1;
+                
+                if (newPosition < 1) {
+                    newPosition = 1;
+                    player.position = newPosition;
+                    updatePlayerPositions();
+                    
+                    const square = document.getElementById(`square-${newPosition}`);
+                    if (square) {
+                        const pawn = square.querySelector('.player-pawn');
+                        if (pawn) {
+                            pawn.classList.add('bounce-animation');
+                            setTimeout(() => {
+                                pawn.classList.remove('bounce-animation');
+                            }, 400);
+                        }
+                    }
+                    
+                    setTimeout(() => {
+                        checkSpecialSquare(player.position);
+                    }, 1000);
+                    return;
+                }
+                
+                player.position = newPosition;
+                updatePlayerPositions();
+                
+                const square = document.getElementById(`square-${newPosition}`);
+                if (square) {
+                    const pawn = square.querySelector('.player-pawn');
+                    if (pawn) {
+                        pawn.classList.add('bounce-animation');
+                        setTimeout(() => {
+                            pawn.classList.remove('bounce-animation');
+                        }, 400);
+                    }
+                }
+                
+                setTimeout(moveOneStepBackward, 500);
+            }
+            
+            moveOneStepBackward();
+        }
+
+        // Next player
+        function nextPlayer() {
+            currentPlayer = (currentPlayer + 1) % players.length;
+            updateCurrentPlayer();
+            
+            // Show player turn notification
+            showPlayerTurnNotification();
+            
+            // Re-enable roll button
+            document.getElementById('rollButton').disabled = false;
+        }
+
+        // Show player turn notification
+        function showPlayerTurnNotification() {
+            const modal = document.getElementById('rewardNotificationModal');
+            const notificationText = document.getElementById('rewardNotificationText');
+            const title = document.querySelector('.reward-notification-title');
+            const continueButton = document.querySelector('.continue-button');
+            
+            title.textContent = '🎯 Ganti Giliran 🎯';
+            notificationText.innerHTML = `
+                <strong>Sekarang, giliran ${players[currentPlayer].pawn} ${players[currentPlayer].name} bermain!</strong><br><br>
+                Lempar dadu dan jawab pertanyaannya!
+            `;
+            
+            continueButton.onclick = () => {
+                modal.classList.remove('show');
+            };
+            
+            modal.classList.add('show');
+            
+            setTimeout(() => {
+                modal.classList.remove('show');
+            }, 8000);
+        }
+
+        // Show winner
+        function showWinner() {
+            gameWon = true;
+            const winnerModal = document.getElementById('winnerModal');
+            const winnerName = document.getElementById('winnerName');
+            
+            winnerName.textContent = `Selamat, ${players[currentPlayer].pawn} ${players[currentPlayer].name} berhasil menyelesaikan permainan!`;
+            winnerModal.classList.add('show');
+        }
+
+        // Reset game
+        function resetGame() {
+            gameWon = false;
+            currentPlayer = 0;
+            
+            // Reset players positions
+            players.forEach(player => {
+                player.position = 0;
+            });
+            
+            // Reset dice
+            setDiceValue(document.getElementById('dice1'), 1);
+            setDiceValue(document.getElementById('dice2'), 1);
+            
+            // Re-enable roll button
+            document.getElementById('rollButton').disabled = false;
+            
+            // Hide modals
+            document.getElementById('questionModal').classList.remove('show');
+            document.getElementById('winnerModal').classList.remove('show');
+            document.getElementById('rewardNotificationModal').classList.remove('show');
+            
+            // Reset board
+            createBoard();
+            updateCurrentPlayer();
+            updatePlayerPositions();
+            initializeQuestionPools();
+            
+            // Show initial turn notification
+            setTimeout(() => {
+                showPlayerTurnNotification();
+            }, 500);
+        }
+
+        // Element SDK implementation
+        async function onConfigChange(config) {
+            const title = config.game_title || defaultConfig.game_title;
+            const instructions = config.instruction_text || defaultConfig.instruction_text;
+            
+            document.getElementById('gameTitle').textContent = title;
+            document.getElementById('instructionText').textContent = instructions;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["game_title", config.game_title || defaultConfig.game_title],
+                ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+            ]);
+        }
+
+        // Initialize SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        // Initialize game when page loads
+        initGame();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a881d5a32a6558c',t:'MTc2NDgxNzg2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
